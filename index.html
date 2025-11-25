@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Encryptor/Decryptor</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 10px; }
+        .container { display: flex; flex-direction: column; margin-bottom: 15px; }
+        label { margin-bottom: 5px; font-weight: bold; }
+        textarea, input, button { padding: 8px; font-size: 14px; }
+        textarea { height: 100px; resize: vertical; }
+        .button-group { display: flex; justify-content: space-around; margin-top: 10px; }
+        button { flex-grow: 1; margin: 0 5px; }
+        #output { background-color: #f4f4f4; border: 1px solid #ddd; padding: 10px; min-height: 50px; white-space: pre-wrap; word-wrap: break-word; }
+        .note { margin-top: 10px; font-size: 0.8em; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>Simple Caesar Cipher</h1>
+
+    <div class="container">
+        <label for="inputText">Input Text:</label>
+        <textarea id="inputText" placeholder="Enter text here..."></textarea>
+    </div>
+
+    <div class="container">
+        <label for="shiftValue">Shift Value (default 3):</label>
+        <input type="number" id="shiftValue" value="3" placeholder="3">
+    </div>
+
+    <div class="button-group">
+        <button onclick="handleEncrypt()">Encrypt</button>
+        <button onclick="handleDecrypt()">Decrypt</button>
+    </div>
+
+    <div class="container">
+        <label>Output:</label>
+        <div id="output"></div>
+    </div>
+
+    <div class="note">
+        <p>You can use the 'p' variable in the console to access the last result, and 'acc' for the accumulated shift total.</p>
+    </div>
+
+    <script>
+        const a = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~';
+        let p; // Stores the previous result
+        let acc = 0; // Accumulates shifts
+        const all = []; // Stores all previous results (array)
+
+        const encrypt = (c, changer = 3) => {
+            let result = "";
+            for (let i = 0; i < c.length; i++) {
+                let current = a.indexOf(c[i]);
+                if (current !== -1) {
+                    result += a[(current + changer) % a.length];
+                } else {
+                    // Handle characters not in 'a' (e.g., newline, non-standard chars)
+                    result += c[i];
+                }
+            }
+            p = result;
+            acc += changer;
+            all.push(result);
+            return result;
+        };
+
+        const decrypt = (c, changer = 3) => {
+            let result = "";
+            for (let i = 0; i < c.length; i++) {
+                let current = a.indexOf(c[i]);
+                if (current !== -1) {
+                    // JavaScript modulo can return negative for negative numbers, so add a.length before modulo to ensure positive index
+                    result += a[(current - changer + a.length) % a.length];
+                } else {
+                    result += c[i];
+                }
+            }
+            p = result;
+            acc -= changer;
+            all.push(result);
+            return result;
+        };
+
+        function handleEncrypt() {
+            const inputText = document.getElementById('inputText').value;
+            const shiftValue = parseInt(document.getElementById('shiftValue').value) || undefined;
+            const output = encrypt(inputText, shiftValue);
+            document.getElementById('output').textContent = output;
+            // Optionally, set the output back into the input field for chained operations
+            // document.getElementById('inputText').value = output;
+        }
+
+        function handleDecrypt() {
+            const inputText = document.getElementById('inputText').value;
+            const shiftValue = parseInt(document.getElementById('shiftValue').value) || undefined;
+            const output = decrypt(inputText, shiftValue);
+            document.getElementById('output').textContent = output;
+            // Optionally, set the output back into the input field for chained operations
+            // document.getElementById('inputText').value = output;
+        }
+
+        // Expose p and acc to the window object so users can access them in the browser console as described in the original comments
+        window.p = p;
+        window.acc = acc;
+        window.all = all;
+        window.encrypt = encrypt;
+        window.decrypt = decrypt;
+
+    </script>
+</body>
+</html>
